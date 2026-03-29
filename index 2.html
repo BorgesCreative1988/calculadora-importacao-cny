@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Calculadora Importação" />
+  <title>Calculadora Calculadora Importação</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #111111;
+      --accent-2: #000000;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 18px 40px rgba(0,0,0,.28);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { min-height: 100vh; }
+    .app { max-width: 760px; margin: 0 auto; padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom)); }
+    .hero {
+      padding: 20px 4px 16px;
+      display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0; font-size: clamp(28px, 5vw, 38px); line-height: 1.03; }
+    .hero p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .badge { font-size: 12px; color: #f3f4f6; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); padding: 8px 12px; border-radius: 999px; }
+    .card {
+      background: rgba(17,24,39,.88);
+      border: 1px solid rgba(148,163,184,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .label { display:block; font-size: 12px; color: var(--muted); margin-bottom: 8px; letter-spacing: .02em; }
+    .input, .select {
+      width: 100%; border: 1px solid var(--line); background: #0b1220; color: var(--text); border-radius: 16px;
+      padding: 15px 14px; font-size: 16px; outline: none; transition: .18s ease;
+    }
+    .input:focus, .select:focus { border-color: rgba(255,255,255,.35); box-shadow: 0 0 0 4px rgba(255,255,255,.10); }
+    .big-input { font-size: 28px; font-weight: 700; padding: 18px 16px; }
+    .actions { display:flex; gap:10px; flex-wrap: wrap; }
+    .btn {
+      border: 0; border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .08s ease, opacity .18s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%); color: white; flex: 1; }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--line); }
+    .kpis { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi {
+      background: linear-gradient(180deg, rgba(30,41,59,.88), rgba(15,23,42,.95));
+      border: 1px solid rgba(148,163,184,.12); border-radius: 18px; padding: 16px;
+    }
+    .kpi .title { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .kpi .value { font-size: clamp(24px, 5vw, 34px); font-weight: 800; letter-spacing: -.03em; }
+    .kpi small { color: var(--muted); display:block; margin-top: 6px; }
+    .subgrid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+    @media (max-width: 640px) { .subgrid { grid-template-columns: 1fr; } }
+    .mini {
+      background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.1); border-radius: 16px; padding: 12px;
+    }
+    .mini strong { display:block; font-size: 18px; margin-top: 4px; }
+    .mini span { color: var(--muted); font-size: 12px; }
+    .toolbar { display:flex; justify-content: space-between; align-items:center; gap: 10px; flex-wrap: wrap; }
+    details { border-radius: 18px; overflow: hidden; }
+    details summary {
+      list-style: none; cursor: pointer; user-select: none; display:flex; justify-content: space-between; align-items:center;
+      padding: 2px 0; font-weight: 700;
+    }
+    details summary::-webkit-details-marker { display:none; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .status { font-size: 12px; padding: 8px 10px; border-radius: 999px; display:inline-flex; gap: 6px; align-items:center; }
+    .ok { background: rgba(255,255,255,.10); color: #f9fafb; border: 1px solid rgba(255,255,255,.14); }
+    .warn { background: rgba(245,158,11,.14); color: #fde68a; border: 1px solid rgba(245,158,11,.18); }
+    .footer { text-align:center; color: var(--muted); font-size: 12px; padding: 6px 10px 20px; }
+    .pill { padding: 8px 10px; border-radius: 999px; border:1px solid var(--line); background:#0b1220; color: var(--text); font-size: 12px; }
+    .install-tip { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div>
+        <div class="badge">Preto Premium • iPhone friendly • câmbio automático</div>
+        <h1>Calculadora<br>Calculadora Importação</h1>
+        <p>Digite só o valor em CNY e o sistema estima o custo no Brasil automaticamente, com visual Preto Premium.</p>
+      </div>
+      <div id="fxStatus" class="status warn">Carregando câmbio…</div>
+    </section>
+
+    <section class="card">
+      <label class="label" for="cnyValue">Preço unitário em CNY</label>
+      <input id="cnyValue" class="input big-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 0,95" />
+      <div class="actions" style="margin-top: 12px;">
+        <button class="btn btn-primary" id="btnAtualizar">Atualizar câmbio</button>
+        <button class="btn btn-secondary" id="btnLimpar" type="button">Limpar</button>
+      </div>
+      <div class="install-tip" id="installTip">No iPhone: abra no Safari e use <strong>Compartilhar → Adicionar à Tela de Início</strong>.</div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <strong>Resultado automático</strong>
+        <span class="pill" id="calcMode">Modo: Mercado padrão</span>
+      </div>
+      <div class="kpis" style="margin-top: 14px;">
+        <div class="kpi">
+          <div class="title">Custo final estimado no Brasil</div>
+          <div class="value" id="resultadoFinal">R$ 0,00</div>
+          <small id="resumoLinha">Aguardando valor em CNY</small>
+        </div>
+        <div class="kpi">
+          <div class="title">Preço sugerido de venda</div>
+          <div class="value" id="resultadoVenda">R$ 0,00</div>
+          <small id="resumoMargem">Margem padrão ligada</small>
+        </div>
+      </div>
+      <div class="subgrid">
+        <div class="mini"><span>CNY → USD</span><strong id="taxaCnyUsd">-</strong></div>
+        <div class="mini"><span>USD → BRL</span><strong id="taxaUsdBrl">-</strong></div>
+        <div class="mini"><span>CNY → BRL</span><strong id="taxaCnyBrl">-</strong></div>
+      </div>
+      <div class="subgrid">
+        <div class="mini"><span>Base convertida</span><strong id="baseConvertida">R$ 0,00</strong></div>
+        <div class="mini"><span>Fator importação</span><strong id="fatorImportacao">1,70x</strong></div>
+        <div class="mini"><span>Adicionais fixos</span><strong id="adicionaisFixos">R$ 0,00</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>
+          <span>Configuração rápida</span>
+          <span class="note">ajuste se quiser</span>
+        </summary>
+        <div class="grid grid-2" style="margin-top: 14px;">
+          <div>
+            <label class="label" for="presetMode">Preset</label>
+            <select id="presetMode" class="select">
+              <option value="mercado">Mercado padrão</option>
+              <option value="planilha">Planilha Rodrigo (FT 1,70)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="margemVenda">Margem de venda (%)</label>
+            <input id="margemVenda" class="input" type="number" inputmode="decimal" min="0" step="0.1" value="100" />
+          </div>
+          <div>
+            <label class="label" for="fatorFt">Fator de importação (multiplicador)</label>
+            <input id="fatorFt" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="1.70" />
+          </div>
+          <div>
+            <label class="label" for="extraFixo">Extras fixos (R$ por unidade)</label>
+            <input id="extraFixo" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label class="label" for="inmetro">Inmetro (R$)</label>
+            <input id="inmetro" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label class="label" for="anatel">Anatel (R$)</label>
+            <input id="anatel" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label class="label" for="anvisa">Anvisa (R$)</label>
+            <input id="anvisa" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label class="label" for="outros">Outros (R$)</label>
+            <input id="outros" class="input" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <p class="note" style="margin-top: 12px;">
+          O modo padrão usa um multiplicador simples para estimar frete, impostos e despesas médias. Para custo fiscal exato, o ideal é validar por NCM, regime tributário e estado do desembaraço.
+        </p>
+      </details>
+    </section>
+
+    <p class="footer">Os últimos parâmetros e o último câmbio ficam salvos no aparelho para uso rápido até offline.</p>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmtBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
+    const fmtNum = (v, d = 4) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    const STORAGE_KEY = 'importacao-cny-v1';
+    const FX_CACHE_KEY = 'importacao-cny-fx';
+    const DEFAULTS = {
+      presetMode: 'mercado',
+      fatorFt: 1.70,
+      margemVenda: 100,
+      extraFixo: 0,
+      inmetro: 0,
+      anatel: 0,
+      anvisa: 0,
+      outros: 0,
+      cnyValue: ''
+    };
+
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const data = { ...DEFAULTS, ...saved };
+        Object.keys(data).forEach((key) => { if ($(key)) $(key).value = data[key]; });
+      } catch (_) {}
+    }
+
+    function saveState() {
+      const data = {
+        presetMode: $('presetMode').value,
+        fatorFt: $('fatorFt').value,
+        margemVenda: $('margemVenda').value,
+        extraFixo: $('extraFixo').value,
+        inmetro: $('inmetro').value,
+        anatel: $('anatel').value,
+        anvisa: $('anvisa').value,
+        outros: $('outros').value,
+        cnyValue: $('cnyValue').value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function setPreset() {
+      const preset = $('presetMode').value;
+      if (preset === 'mercado') {
+        $('fatorFt').value = '1.70';
+      } else if (preset === 'planilha') {
+        $('fatorFt').value = '1.70';
+      }
+      $('calcMode').textContent = `Modo: ${$('presetMode').selectedOptions[0].textContent}`;
+      saveState();
+      calculate();
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Falha ao buscar dados');
+      return response.json();
+    }
+
+    function getCachedFx() {
+      try {
+        return JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setFxStatus(kind, text) {
+      const el = $('fxStatus');
+      el.className = `status ${kind}`;
+      el.textContent = text;
+    }
+
+    async function updateFx() {
+      try {
+        setFxStatus('warn', 'Atualizando câmbio…');
+        const [usdBase, cnyBase] = await Promise.all([
+          fetchJson('https://open.er-api.com/v6/latest/USD'),
+          fetchJson('https://open.er-api.com/v6/latest/CNY')
+        ]);
+
+        const usdBrl = Number(usdBase?.rates?.BRL);
+        const cnyUsd = Number(cnyBase?.rates?.USD);
+        const cnyBrl = Number(cnyBase?.rates?.BRL);
+        if (!usdBrl || !cnyUsd || !cnyBrl) throw new Error('Câmbio inválido');
+
+        const fx = {
+          usdBrl,
+          cnyUsd,
+          cnyBrl,
+          updatedAt: new Date().toISOString(),
+          source: 'open.er-api.com'
+        };
+        localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fx));
+        renderFx(fx, true);
+        calculate();
+      } catch (error) {
+        const cached = getCachedFx();
+        if (cached) {
+          renderFx(cached, false);
+          setFxStatus('warn', 'Usando último câmbio salvo');
+          calculate();
+        } else {
+          const fallback = {
+            usdBrl: 5.00,
+            cnyUsd: 0.1408,
+            cnyBrl: 0.7040,
+            updatedAt: new Date().toISOString(),
+            source: 'fallback local'
+          };
+          localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fallback));
+          renderFx(fallback, false);
+          setFxStatus('warn', 'Sem internet • usando base local');
+          calculate();
+        }
+      }
+    }
+
+    function renderFx(fx, fresh) {
+      $('taxaCnyUsd').textContent = fmtNum(fx.cnyUsd, 4);
+      $('taxaUsdBrl').textContent = fmtNum(fx.usdBrl, 4);
+      $('taxaCnyBrl').textContent = fmtNum(fx.cnyBrl, 4);
+      const time = new Date(fx.updatedAt);
+      const when = `${time.toLocaleDateString('pt-BR')} ${time.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+      setFxStatus(fresh ? 'ok' : 'warn', `${fresh ? 'Câmbio online' : 'Câmbio salvo'} • ${when}`);
+    }
+
+    function calculate() {
+      saveState();
+      const cny = Number(($('cnyValue').value || '0').toString().replace(',', '.'));
+      const fx = getCachedFx() || { usdBrl: 5.0, cnyUsd: 0.1408, cnyBrl: 0.7040 };
+      const fatorFt = Number(($('fatorFt').value || '1.70').toString().replace(',', '.'));
+      const margem = Number(($('margemVenda').value || '100').toString().replace(',', '.'));
+      const extraFixo = Number(($('extraFixo').value || '0').toString().replace(',', '.'));
+      const inmetro = Number(($('inmetro').value || '0').toString().replace(',', '.'));
+      const anatel = Number(($('anatel').value || '0').toString().replace(',', '.'));
+      const anvisa = Number(($('anvisa').value || '0').toString().replace(',', '.'));
+      const outros = Number(($('outros').value || '0').toString().replace(',', '.'));
+      const adicionais = extraFixo + inmetro + anatel + anvisa + outros;
+
+      const baseConvertida = cny * fx.cnyBrl;
+      const custoFinal = (baseConvertida * fatorFt) + adicionais;
+      const venda = custoFinal * (1 + margem / 100);
+
+      $('baseConvertida').textContent = fmtBRL(baseConvertida);
+      $('fatorImportacao').textContent = `${Number(fatorFt).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
+      $('adicionaisFixos').textContent = fmtBRL(adicionais);
+      $('resultadoFinal').textContent = fmtBRL(custoFinal);
+      $('resultadoVenda').textContent = fmtBRL(venda);
+      $('resumoLinha').textContent = cny > 0
+        ? `${cny.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CNY → base ${fmtBRL(baseConvertida)} → importado ${fmtBRL(custoFinal)}`
+        : 'Aguardando valor em CNY';
+      $('resumoMargem').textContent = `Margem configurada: ${margem.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+    }
+
+    function clearForm() {
+      $('cnyValue').value = '';
+      ['extraFixo','inmetro','anatel','anvisa','outros'].forEach(id => $(id).value = '0');
+      $('margemVenda').value = '100';
+      $('presetMode').value = 'mercado';
+      $('fatorFt').value = '1.70';
+      saveState();
+      calculate();
+    }
+
+    function registerEvents() {
+      ['cnyValue','fatorFt','margemVenda','extraFixo','inmetro','anatel','anvisa','outros'].forEach((id) => {
+        $(id).addEventListener('input', calculate);
+      });
+      $('presetMode').addEventListener('change', setPreset);
+      $('btnAtualizar').addEventListener('click', updateFx);
+      $('btnLimpar').addEventListener('click', clearForm);
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+    }
+
+    async function boot() {
+      loadState();
+      registerEvents();
+      setPreset();
+      const cached = getCachedFx();
+      if (cached) renderFx(cached, false);
+      calculate();
+      updateFx();
+      if ('serviceWorker' in navigator) {
+        try { await navigator.serviceWorker.register('./sw.js'); } catch (_) {}
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
